@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rohit Menon — Robotics & Automation Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04040a;--surface:rgba(255,255,255,0.03);--surface2:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.14);
+  --text:#f0f0f5;--text2:#8888a0;--text3:#44445a;
+  --accent:#00ffe7;--accent2:#00ccb8;--accent-glow:rgba(0,255,231,0.15);
+  --red:#ff3e6c;--purple:#a855f7;--blue:#3b82f6;--gold:#f59e0b;
+  --font:'Space Grotesk',sans-serif;--mono:'Space Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;overflow-x:hidden;min-height:100vh}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;justify-content:space-between;align-items:center;padding:.9rem 2.5rem;background:rgba(4,4,10,0.75);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:0.06em;display:flex;align-items:center;gap:8px}
+.nav-logo::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.nav-links{display:flex;gap:1.75rem;list-style:none}
+.nav-links a{font-family:var(--mono);font-size:11px;color:var(--text3);text-decoration:none;letter-spacing:0.1em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover{color:var(--accent)}
+.nav-status{font-family:var(--mono);font-size:10px;color:var(--text3);display:flex;align-items:center;gap:6px}
+.nav-status::before{content:'';width:4px;height:4px;border-radius:50%;background:#4ade80;animation:pulse 2s infinite}
+
+.hero{position:relative;z-index:10;padding:9rem 2.5rem 5rem;max-width:960px;margin:0 auto}
+.hero-sys{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:0.12em;margin-bottom:2rem;display:flex;align-items:center;gap:12px;opacity:.8}
+.hero-sys::before{content:'> '}
+.hero h1{font-size:clamp(3rem,7vw,5.5rem);font-weight:300;line-height:1.05;letter-spacing:-0.04em;margin-bottom:2rem}
+.hero h1 .hi{color:var(--text2);display:block;font-size:.45em;font-family:var(--mono);letter-spacing:0.08em;margin-bottom:.5rem}
+.hero h1 strong{font-weight:600;color:var(--accent);text-shadow:0 0 60px rgba(0,255,231,0.4)}
+.hero h1 .dim{color:rgba(240,240,245,0.2)}
+.hero-sub{font-size:16px;color:var(--text2);max-width:560px;line-height:1.9;margin-bottom:2.5rem;font-weight:300}
+.hero-sub em{color:var(--text);font-style:normal;font-weight:500}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:3rem}
+
+.btn-primary{padding:11px 26px;border-radius:4px;font-size:13px;font-family:var(--mono);font-weight:700;letter-spacing:0.06em;cursor:pointer;text-decoration:none;background:var(--accent);color:#04040a;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:8px;text-transform:uppercase;position:relative;overflow:hidden}
+.btn-primary:hover{box-shadow:0 0 30px rgba(0,255,231,0.4);transform:translateY(-1px)}
+.btn-ghost{padding:10px 22px;border-radius:4px;font-size:12px;font-family:var(--mono);font-weight:400;cursor:pointer;text-decoration:none;background:transparent;color:var(--text2);border:1px solid var(--border2);transition:all .2s;display:inline-flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:0.06em}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);box-shadow:0 0 16px rgba(0,255,231,0.08)}
+
+.hero-terminal{font-family:var(--mono);font-size:12px;color:var(--text3);border:1px solid var(--border);border-radius:6px;padding:1rem 1.25rem;background:rgba(0,255,231,0.02);max-width:480px;display:flex;flex-direction:column;gap:4px}
+.t-line{display:flex;gap:8px}
+.t-prompt{color:var(--accent);opacity:.6}
+.t-cmd{color:var(--text2)}
+.t-out{color:#4ade80;padding-left:1rem}
+.t-cursor{display:inline-block;width:8px;height:1em;background:var(--accent);opacity:.8;animation:blink 1s infinite;vertical-align:text-bottom}
+@keyframes blink{0%,100%{opacity:.8}50%{opacity:0}}
+
+.stat-strip{position:relative;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);border-bottom:1px solid var(--border);max-width:960px;margin:0 auto}
+.stat{padding:1.5rem 2rem;border-right:1px solid var(--border);position:relative;overflow:hidden;transition:background .3s}
+.stat:last-child{border-right:none}
+.stat:hover{background:rgba(0,255,231,0.03)}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .3s}
+.stat:hover::before{opacity:.6}
+.stat-num{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--accent);letter-spacing:-0.02em;display:block;margin-bottom:4px;text-shadow:0 0 20px rgba(0,255,231,0.3)}
+.stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;font-family:var(--mono)}
+
+section{position:relative;z-index:10;max-width:960px;margin:0 auto;padding:5rem 2.5rem}
+.sec-label{font-family:var(--mono);font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:.75rem;opacity:.7}
+.sec-heading{font-size:clamp(1.4rem,2.5vw,1.9rem);font-weight:300;letter-spacing:-0.02em;margin-bottom:3rem;color:var(--text);line-height:1.3}
+.sec-heading em{color:var(--accent);font-style:normal;font-weight:600}
+
+.hud-divider{position:relative;z-index:10;max-width:960px;margin:0 auto;display:flex;align-items:center;gap:1rem;padding:0 2.5rem;opacity:.25}
+.hud-divider::before,.hud-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.hud-divider span{font-family:var(--mono);font-size:9px;color:var(--accent);white-space:nowrap;letter-spacing:.15em}
+
+/* ── PATENT CARD ── */
+.patent-section{position:relative;z-index:10;max-width:960px;margin:0 auto;padding:5rem 2.5rem}
+.patent-card{
+  position:relative;border-radius:10px;padding:2.5rem;overflow:hidden;
+  border:1px solid rgba(245,158,11,0.35);
+  background:linear-gradient(135deg,rgba(245,158,11,0.06) 0%,rgba(4,4,10,0.0) 60%);
+}
+.patent-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),rgba(245,158,11,0.4),transparent)}
+.patent-card::after{content:'';position:absolute;bottom:0;left:0;top:0;width:2px;background:linear-gradient(180deg,var(--gold),rgba(245,158,11,0.1),transparent)}
+.patent-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem}
+.patent-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge-patent{font-family:var(--mono);font-size:10px;background:rgba(245,158,11,0.15);color:var(--gold);border:1px solid rgba(245,158,11,0.4);padding:5px 14px;border-radius:3px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.badge-granted{font-family:var(--mono);font-size:10px;color:#4ade80;border:1px solid rgba(74,222,128,.3);background:rgba(74,222,128,0.06);padding:5px 14px;border-radius:3px;letter-spacing:.06em;text-transform:uppercase}
+.patent-num{font-family:var(--mono);font-size:11px;color:var(--gold);opacity:.7;display:flex;align-items:center;gap:6px}
+.patent-num::before{content:'#';opacity:.5}
+.patent-title{font-size:1.5rem;font-weight:500;color:var(--text);margin-bottom:.4rem;letter-spacing:-.02em;line-height:1.25}
+.patent-sub{font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:1.75rem}
+.patent-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.75rem}
+.patent-block h4{font-family:var(--mono);font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:.15em;margin-bottom:7px;opacity:.85}
+.patent-block p{font-size:13px;color:var(--text2);line-height:1.8}
+.patent-capabilities{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(245,158,11,0.15)}
+.patent-capabilities h4{font-family:var(--mono);font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:.15em;margin-bottom:1rem;opacity:.85}
+.cap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+.cap-item{font-size:12px;color:var(--text2);padding:.6rem .9rem;border:1px solid rgba(245,158,11,0.12);border-radius:4px;background:rgba(245,158,11,0.03);line-height:1.5;display:flex;align-items:flex-start;gap:8px}
+.cap-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:5px;opacity:.7}
+
+/* ABOUT */
+.about-wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:4rem;align-items:start}
+.about-bio{font-size:15px;color:var(--text2);line-height:2;font-weight:300}
+.about-bio strong{color:var(--text);font-weight:500}
+.about-bio p{margin-bottom:1.25rem}
+.about-bio p:last-child{margin-bottom:0}
+.about-panel{display:flex;flex-direction:column;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.about-row{padding:1rem 1.25rem;border-bottom:1px solid var(--border)}
+.about-row:last-child{border-bottom:none}
+.a-label{font-family:var(--mono);font-size:9px;color:var(--accent);text-transform:uppercase;letter-spacing:.15em;opacity:.7;margin-bottom:4px}
+.a-val{font-size:13px;color:var(--text2);line-height:1.6}
+.ai-strip{margin-top:3rem;padding:1.25rem 1.5rem;border:1px solid rgba(0,255,231,0.2);border-radius:8px;background:rgba(0,255,231,0.03);position:relative;overflow:hidden}
+.ai-strip::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.ai-strip-label{font-family:var(--mono);font-size:9px;color:var(--accent);text-transform:uppercase;letter-spacing:.15em;margin-bottom:6px}
+.ai-strip-text{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:10px}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:2px;border:1px solid rgba(0,255,231,0.2);color:rgba(0,255,231,0.6);background:rgba(0,255,231,0.05);letter-spacing:.04em}
+
+/* TABS */
+.tab-bar{display:flex;gap:0;margin-bottom:2rem;width:fit-content}
+.tab-btn{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);background:transparent;border:1px solid var(--border);border-right:none;cursor:pointer;padding:8px 18px;transition:all .2s}
+.tab-btn:first-child{border-radius:4px 0 0 4px}
+.tab-btn:last-child{border-right:1px solid var(--border);border-radius:0 4px 4px 0}
+.tab-btn.active{background:rgba(0,255,231,0.08);color:var(--accent);border-color:rgba(0,255,231,0.3)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* FEATURED PROJECT */
+.feat-card{border:1px solid rgba(0,255,231,0.2);border-radius:8px;background:rgba(0,255,231,0.02);padding:2rem;margin-bottom:2rem;position:relative;overflow:hidden}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.feat-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.badge-primary{font-family:var(--mono);font-size:9px;background:var(--accent);color:#04040a;padding:4px 10px;border-radius:2px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.badge-success{font-family:var(--mono);font-size:9px;color:#4ade80;border:1px solid rgba(74,222,128,.3);padding:4px 10px;border-radius:2px;letter-spacing:.06em;text-transform:uppercase}
+.feat-title{font-size:1.15rem;font-weight:500;color:var(--text);margin-bottom:.4rem;letter-spacing:-.01em;line-height:1.3}
+.feat-sub{font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:1.5rem}
+.tri-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.tri-col h4{font-family:var(--mono);font-size:9px;color:var(--accent);text-transform:uppercase;letter-spacing:.15em;margin-bottom:6px;opacity:.8}
+.tri-col p{font-size:13px;color:var(--text2);line-height:1.75}
+
+/* PROJECT CARDS */
+.proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.proj-card{background:var(--bg);padding:1.5rem;transition:background .2s;position:relative}
+.proj-card::after{content:'';position:absolute;top:0;left:0;bottom:0;width:2px;background:linear-gradient(180deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .3s}
+.proj-card:hover{background:rgba(0,255,231,0.02)}
+.proj-card:hover::after{opacity:.5}
+.proj-num{font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:.75rem;letter-spacing:.1em}
+.proj-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:.4rem;letter-spacing:-.01em;line-height:1.3}
+.proj-hook{font-size:13px;color:var(--accent);font-weight:500;margin-bottom:.6rem;line-height:1.4;opacity:.9}
+.proj-what{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:.6rem}
+.proj-win{font-size:11px;color:var(--text3);line-height:1.5;margin-bottom:1rem;display:flex;gap:6px;align-items:flex-start}
+.proj-win::before{content:'↳';color:var(--accent);font-family:var(--mono);flex-shrink:0;opacity:.7}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-family:var(--mono);font-size:9px;color:var(--text3);background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:2px 8px;border-radius:2px;letter-spacing:.04em}
+
+/* RESEARCH */
+.res-card{border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:1.75rem;margin-bottom:1rem;transition:border-color .25s,background .25s;position:relative;overflow:hidden}
+.res-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:1px;background:var(--blue);opacity:0;transition:opacity .3s}
+.res-card:hover{border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.02)}
+.res-card:hover::before{opacity:1}
+.res-card:last-child{margin-bottom:0}
+.res-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:.75rem}
+.res-badge{font-family:var(--mono);font-size:9px;color:var(--blue);border:1px solid rgba(59,130,246,.25);padding:3px 10px;border-radius:2px;letter-spacing:.06em;text-transform:uppercase}
+.res-date{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.res-title{font-size:15px;font-weight:500;color:var(--text);margin-bottom:.25rem;line-height:1.3;letter-spacing:-.01em}
+.res-adv{font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:1.25rem}
+
+/* EXPERIENCE */
+.exp-card{border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:1.75rem;margin-bottom:1rem;transition:border-color .25s,background .25s;position:relative;overflow:hidden}
+.exp-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:1px;background:var(--purple);opacity:0;transition:opacity .3s}
+.exp-card:hover{border-color:rgba(168,85,247,0.3);background:rgba(168,85,247,0.02)}
+.exp-card:hover::before{opacity:1}
+.exp-card:last-child{margin-bottom:0}
+.exp-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:.5rem}
+.exp-badge{font-family:var(--mono);font-size:9px;color:var(--purple);border:1px solid rgba(168,85,247,.25);padding:3px 10px;border-radius:2px;letter-spacing:.06em;text-transform:uppercase}
+.exp-date{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.exp-title{font-size:15px;font-weight:500;color:var(--text);margin-bottom:.2rem;letter-spacing:-.01em}
+.exp-org{font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:1.25rem}
+
+/* SKILLS */
+.skills-hud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1px}
+.skill-group{background:var(--bg);padding:1.5rem}
+.skill-group h3{font-family:var(--mono);font-size:9px;color:var(--accent);text-transform:uppercase;letter-spacing:.15em;margin-bottom:1rem;opacity:.8}
+.skill-list{list-style:none;display:flex;flex-direction:column;gap:9px}
+.skill-list li{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:8px}
+.s-dot{width:3px;height:3px;border-radius:50%;background:var(--accent);flex-shrink:0;opacity:.5}
+.skill-ai{border:1px solid rgba(0,255,231,0.15);border-top:1px solid var(--accent);border-radius:8px;padding:1.25rem 1.5rem;background:rgba(0,255,231,0.02)}
+.skill-ai h3{font-family:var(--mono);font-size:9px;color:var(--accent);text-transform:uppercase;letter-spacing:.15em;margin-bottom:.75rem;display:flex;align-items:center;gap:8px}
+.skill-ai h3 span{color:var(--text3);text-transform:none;letter-spacing:0;font-size:10px;font-weight:400}
+
+/* CERT */
+.cert-link{display:flex;align-items:center;gap:16px;border:1px solid var(--border);border-radius:8px;padding:1.25rem 1.5rem;text-decoration:none;transition:all .25s;background:var(--surface);position:relative;overflow:hidden}
+.cert-link::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .3s}
+.cert-link:hover{border-color:rgba(0,255,231,0.2);background:rgba(0,255,231,0.02)}
+.cert-link:hover::before{opacity:1}
+.cert-icon{width:40px;height:40px;border-radius:6px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:1px solid var(--border)}
+.cert-label{font-family:var(--mono);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
+.cert-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:2px}
+.cert-sub{font-size:12px;font-family:var(--mono);color:var(--text3)}
+.cert-arrow{margin-left:auto;font-family:var(--mono);font-size:16px;color:var(--text3);flex-shrink:0;transition:color .2s}
+.cert-link:hover .cert-arrow{color:var(--accent)}
+
+/* CONTACT */
+.contact-intro{font-size:15px;color:var(--text2);margin-bottom:2rem;max-width:520px;line-height:1.9;font-weight:300}
+.contact-intro strong{color:var(--text);font-weight:500}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.c-item{background:var(--bg);padding:1rem 1.25rem;display:flex;align-items:center;gap:12px;text-decoration:none;transition:background .2s;position:relative}
+.c-item::after{content:'';position:absolute;bottom:0;left:1.25rem;right:1.25rem;height:1px;background:var(--accent);transform:scaleX(0);transition:transform .3s;transform-origin:left}
+.c-item:hover{background:rgba(0,255,231,0.02)}
+.c-item:hover::after{transform:scaleX(1)}
+.c-icon{width:32px;height:32px;border-radius:4px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:var(--text3);flex-shrink:0;border:1px solid var(--border)}
+.c-label{font-family:var(--mono);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
+.c-val{font-size:12px;color:var(--text2);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-text{min-width:0}
+
+footer{position:relative;z-index:10;border-top:1px solid var(--border);padding:1.5rem 2.5rem;display:flex;justify-content:space-between;align-items:center;max-width:960px;margin:0 auto}
+.footer-sig{font-family:var(--mono);font-size:11px;color:var(--text3);display:flex;align-items:center;gap:8px}
+.footer-sig::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px var(--accent)}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <span class="nav-logo">RM_SYS v2.6</span>
+  <ul class="nav-links">
+    <li><a href="#about">about</a></li>
+    <li><a href="#patent">patent</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#research">research</a></li>
+    <li><a href="#experience">exp</a></li>
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+  <span class="nav-status">sys.online · Tempe, AZ</span>
+</nav>
+
+<div class="hero">
+  <div class="hero-sys">INIT · Rohit Menon · Robotics &amp; Automation Engineer · Inventor · Tinkerer</div>
+  <h1>
+    <span class="hi">// I build machines that</span>
+    <strong>think,</strong><br>
+    <span class="dim">move, and act.</span>
+  </h1>
+  <p class="hero-sub">
+    From a <em>granted patent on an implantable artificial heart</em> to wiring a full-size Jeep for 5G remote control — I work where physical systems meet intelligent software. Robotics engineer, automation specialist, inventor, and lifelong tinkerer. Currently going deep on AI, deep learning, and agentic systems.
+  </p>
+  <div class="hero-actions">
+    <a href="#patent" class="btn-primary">View Patent ↓</a>
+    <a href="#projects" class="btn-ghost">See projects</a>
+    <a href="mailto:rohit120192menon@gmail.com" class="btn-ghost">ping@rohit</a>
+  </div>
+  <div class="hero-terminal">
+    <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">rohit --status</span></div>
+    <div class="t-line"><span class="t-out">► role: Automation Engineer · Inventor</span></div>
+    <div class="t-line"><span class="t-out">► traits: tinkerer, aficionado, maker</span></div>
+    <div class="t-line"><span class="t-out">► patent: 201741000649A [GRANTED]</span></div>
+    <div class="t-line"><span class="t-out">► open_to: roles, research, networking, collab</span></div>
+    <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"><span class="t-cursor"></span></span></div>
+  </div>
+</div>
+
+<div class="stat-strip">
+  <div class="stat"><span class="stat-num">1</span><span class="stat-label">Granted patent</span></div>
+  <div class="stat"><span class="stat-num">8+</span><span class="stat-label">Years of experience</span></div>
+  <div class="stat"><span class="stat-num">$820K+</span><span class="stat-label">Projects delivered</span></div>
+  <div class="stat"><span class="stat-num">Top 5</span><span class="stat-label">of 140 research projects</span></div>
+</div>
+
+<div class="hud-divider" style="margin-top:3rem"><span>// ABOUT.SYS</span></div>
+
+<section id="about">
+  <div class="sec-label">01 · about</div>
+  <div class="about-wrap">
+    <div>
+      <div class="about-bio">
+        <p>I started in mechanical engineering — learning how things are <strong>built.</strong> Then I got interested in how things <strong>move,</strong> which pulled me into robotics. Then I got obsessed with how they <strong>decide,</strong> which led me into control systems, embedded ML, and now AI.</p>
+        <p>Today I work as an Automation Engineer designing systems that have to work in the real world. I've built everything from a self-balancing motorcycle to a 5G-connected autonomous vehicle — and hold a <strong>granted patent on a fully implantable electromechanical artificial heart</strong> that integrates closed-loop control, predictive diagnostics, and digital twin architecture.</p>
+        <p>Away from work, I'm a <strong>tinkerer at heart</strong> — the kind of person who takes things apart just to understand them, then builds something better. Part engineer, part maker, part obsessive aficionado. Whether it's a new piece of hardware, a half-formed idea, or a problem nobody's solved cleanly yet — I'm drawn to it.</p>
+        <p>I'm now actively learning AI: deep learning, agentic systems, and how LLMs integrate into physical systems. The intersection of embodied robotics and AI reasoning is where the most interesting problems live right now — and that's where I want to be.</p>
+      </div>
+      <div class="ai-strip">
+        <div class="ai-strip-label">⚡ Currently learning</div>
+        <div class="ai-strip-text">Going deep on AI — not as a buzzword, but because I genuinely want to understand how to bring deep learning, NLP, and agentic systems into physical automation. The embodied AI frontier is where I'm headed.</div>
+        <div class="pill-row">
+          <span class="pill">Machine Learning</span><span class="pill">Deep Learning</span><span class="pill">Agentic AI</span><span class="pill">LLMs</span><span class="pill">NLP</span><span class="pill">Neural Networks</span><span class="pill">AI for Robotics</span>
+        </div>
+      </div>
+    </div>
+    <div class="about-panel">
+      <div class="about-row"><div class="a-label">Current role</div><div class="a-val">Automation Engineer</div></div>
+      <div class="about-row"><div class="a-label">Patent</div><div class="a-val" style="color:var(--gold)">No. 201741000649A · Granted Sep 23, 2024</div></div>
+      <div class="about-row"><div class="a-label">Masters</div><div class="a-val">MS Mechatronics, Robotics &amp; Automation Engineering<br><span style="font-size:11px;color:var(--text3)">Robotics &amp; Autonomous Systems · Systems Engineering · Arizona State University</span></div></div>
+      <div class="about-row"><div class="a-label">Bachelors</div><div class="a-val">BS Mechanical Engineering</div></div>
+      <div class="about-row"><div class="a-label">Location</div><div class="a-val">Tempe, AZ 85282</div></div>
+      <div class="about-row"><div class="a-label">Open to</div><div class="a-val">Senior engineering · Research · Networking · Collaboration · Conversations</div></div>
+      <div class="about-row">
+        <div class="a-label">Links</div>
+        <div class="pill-row" style="margin-top:2px">
+          <a href="https://github.com/RohitMenon120192" target="_blank" class="pill" style="text-decoration:none;color:rgba(0,255,231,.6)">GitHub</a>
+          <a href="https://www.linkedin.com/in/rohit-menon44ba49198/" target="_blank" class="pill" style="text-decoration:none;color:rgba(0,255,231,.6)">LinkedIn</a>
+          <a href="https://www.youtube.com/@rohitmenon1292" target="_blank" class="pill" style="text-decoration:none;color:rgba(0,255,231,.6)">YouTube</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="hud-divider"><span>// PATENT.CLASSIFIED</span></div>
+
+<section class="patent-section" id="patent">
+  <div class="sec-label">02 · granted patent</div>
+  <h2 class="sec-heading">An implantable heart that <em>thinks for itself.</em></h2>
+
+  <div class="patent-card">
+    <div class="patent-top">
+      <div class="patent-badges">
+        <span class="badge-patent">Class III Medical Device · Implantable</span>
+        <span class="badge-granted">✓ Patent Granted · Sep 23, 2024</span>
+      </div>
+      <span class="patent-num" style="font-family:var(--mono);font-size:11px;color:var(--gold);opacity:.7">201741000649A</span>
+    </div>
+    <div class="patent-title">Electromechanical Heart</div>
+    <div class="patent-sub">// Adaptive Electromechanical Artificial Heart Platform · Total Artificial Implantable Heart · Bridge to Transplantation</div>
+
+    <div class="patent-grid">
+      <div class="patent-block">
+        <h4>What it is</h4>
+        <p>A fully implantable artificial heart designed not just to pump blood, but to <em>understand</em> the patient's physiology and adapt in real time. Unlike conventional artificial hearts that operate as fixed mechanical pumps, this system is built as an autonomous cardiovascular support platform — continuously sensing, adjusting, and predicting based on the body's demands.</p>
+      </div>
+      <div class="patent-block">
+        <h4>Why it matters</h4>
+        <p>Existing artificial hearts mostly pump at fixed or crudely adjusted rates. This design introduces closed-loop physiologic control — the heart responds to activity, posture, stress, and circulatory resistance the way a biological heart would. It also introduces predictive failure detection, catching degradation before it becomes a crisis. These are not incremental improvements — they're architectural.</p>
+      </div>
+      <div class="patent-block">
+        <h4>Core engineering</h4>
+        <p>Electromechanical actuation drives pulsatile flow through artificial ventricular chambers and mechanical valves. Redundant sensing monitors pressure, actuator behaviour, thermal conditions, and flow characteristics. A safety supervisory control layer sits above the adaptive pumping algorithms — the system can detect abnormal states and respond autonomously.</p>
+      </div>
+      <div class="patent-block">
+        <h4>The long-term vision</h4>
+        <p>Not simply to replicate cardiac pumping — but to create a resilient, self-optimising cardiovascular system. Wireless TET eliminates external drivelines. An internal backup power architecture and hermetically sealed electronics reduce infection risk. The digital twin integration enables AI-assisted circulation management as a future capability — a heart that learns.</p>
+      </div>
+    </div>
+
+    <div class="patent-capabilities">
+      <h4>Platform capabilities</h4>
+      <div class="cap-grid">
+        <div class="cap-item"><span class="cap-dot"></span>Closed-loop physiologic control — adapts to activity, posture &amp; stress</div>
+        <div class="cap-item"><span class="cap-dot"></span>Predictive diagnostics — detects degradation before failure</div>
+        <div class="cap-item"><span class="cap-dot"></span>Digital twin integration — real-time simulation of device &amp; hemodynamics</div>
+        <div class="cap-item"><span class="cap-dot"></span>Wireless TET — fully implantable, no external drivelines</div>
+        <div class="cap-item"><span class="cap-dot"></span>Redundant sensing — pressure, thermal, flow, actuator monitoring</div>
+        <div class="cap-item"><span class="cap-dot"></span>AI-assisted circulation management — future-ready architecture</div>
+        <div class="cap-item"><span class="cap-dot"></span>Dynamic stroke volume &amp; beat rate regulation</div>
+        <div class="cap-item"><span class="cap-dot"></span>Hermetically sealed electronics — infection risk reduction</div>
+        <div class="cap-item"><span class="cap-dot"></span>Safety supervisory control with fault-tolerant architecture</div>
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem">
+      <div class="tag-row">
+        <span class="tag">Biomedical Engineering</span><span class="tag">Electromechanical Systems</span><span class="tag">Closed-Loop Control</span><span class="tag">Predictive Diagnostics</span><span class="tag">Digital Twin</span><span class="tag">Embedded Control</span><span class="tag">Wireless TET</span><span class="tag">Class III Medical Device</span><span class="tag">Hemodynamics</span><span class="tag">AI-Assisted</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="hud-divider"><span>// PROJECTS.LOG</span></div>
+
+<section id="projects">
+  <div class="sec-label">03 · academic projects</div>
+  <h2 class="sec-heading">Things I built that <em>actually worked.</em></h2>
+
+  <div class="feat-card">
+    <div class="feat-badges">
+      <span class="badge-primary">Funded · ASU MORE Program</span>
+      <span class="badge-success">★ Top 5 / 140 · Spring 2024</span>
+    </div>
+    <div class="feat-title">I wired a Jeep for 5G remote control — and proved it works for farming</div>
+    <div class="feat-sub">Dynamic Systems &amp; Control Lab · Dr. Yan Chen · ASU · Jan–May 2024</div>
+    <div class="tri-col">
+      <div><h4>The problem</h4><p>Farming is dangerous, remote, and increasingly understaffed. If a skilled operator could drive a full-size vehicle from a laptop — with real feedback, real latency — you change how agricultural work gets done.</p></div>
+      <div><h4>What I built</h4><p>Complete drive-by-wire system on a Jeep Grand Cherokee: CAN bus across dSPACE, New Eagle actuators and Swift GNSS; PID loops for throttle/braking/steering; ROS+MATLAB/Simulink control stack; live HMI with camera feeds. Fabricated all hardware mounts in SolidWorks.</p></div>
+      <div><h4>What came out</h4><p>A working 5G-connected autonomous vehicle operable from anywhere with coverage. Stable, responsive, field-ready. Ranked top 5 of 140 university research projects, nominated for Best Research Award, showcased at the Fulton Forge Expo.</p></div>
+    </div>
+    <div class="tag-row"><span class="tag">ROS</span><span class="tag">MATLAB</span><span class="tag">Simulink</span><span class="tag">CAN Bus</span><span class="tag">dSPACE MicroAutoBox II</span><span class="tag">New Eagle Drive-by-Wire</span><span class="tag">Swift Navigation GNSS</span><span class="tag">5G Teleoperation</span><span class="tag">PID Control</span><span class="tag">SolidWorks</span><span class="tag">HMI</span><span class="tag">Joystick Teleoperation</span><span class="tag">EtherNet/IP</span></div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('emb',this)">Embedded &amp; ML</button>
+    <button class="tab-btn" onclick="showTab('rob',this)">Robotics &amp; Control</button>
+    <button class="tab-btn" onclick="showTab('hw',this)">Hardware</button>
+  </div>
+
+  <div id="tab-emb" class="tab-panel active">
+    <div class="proj-grid">
+      <div class="proj-card"><div class="proj-num">01 ·· EMBEDDED/ML</div><div class="proj-title">Driver Monitoring System</div><div class="proj-hook">Can a $20 microcontroller tell if you're about to fall asleep at the wheel?</div><div class="proj-what">Built a real-time video pipeline that reads eye state and head pose on embedded hardware and fires alerts before inattention becomes an incident. No cloud, no GPU — tight inference, on-device.</div><div class="proj-win">Proved meaningful safety AI is deployable on constrained hardware</div><div class="tag-row"><span class="tag">TinyML</span><span class="tag">OpenCV</span><span class="tag">Python</span><span class="tag">Embedded C</span><span class="tag">Computer Vision</span><span class="tag">Edge Inference</span><span class="tag">CNN</span><span class="tag">Raspberry Pi</span><span class="tag">NumPy</span><span class="tag">Matplotlib</span></div></div>
+      <div class="proj-card"><div class="proj-num">02 ·· EDGE ML</div><div class="proj-title">Word Recognition on Arduino</div><div class="proj-hook">Voice commands with zero internet, zero cloud, zero latency.</div><div class="proj-what">Compressed a working speech recognition model onto a microcontroller with kilobytes of RAM. Sounds impossible until you understand how much you can strip a neural network without losing what matters.</div><div class="proj-win">On-device voice-to-command in under 100ms on bare metal</div><div class="tag-row"><span class="tag">Arduino</span><span class="tag">TinyML</span><span class="tag">Edge Impulse</span><span class="tag">DSP</span><span class="tag">MFCC</span><span class="tag">Neural Networks</span><span class="tag">Embedded C</span><span class="tag">NLP</span><span class="tag">Audio Processing</span></div></div>
+      <div class="proj-card"><div class="proj-num">03 ·· EMBEDDED ML</div><div class="proj-title">Sleeping Posture Detection</div><div class="proj-hook">What if your bed could tell you why your back hurts?</div><div class="proj-what">Embedded ML system that classifies sleeping posture overnight and logs ergonomic insights by morning. Runs entirely on-device — no phone, no data leaving the room, no subscription required.</div><div class="proj-win">Always-on health sensing without a cloud dependency</div><div class="tag-row"><span class="tag">TinyML</span><span class="tag">Arduino</span><span class="tag">Raspberry Pi</span><span class="tag">IMU</span><span class="tag">Sensor Fusion</span><span class="tag">Python</span><span class="tag">Scikit-learn</span><span class="tag">NumPy</span><span class="tag">Edge Inference</span><span class="tag">Embedded C</span></div></div>
+      <div class="proj-card"><div class="proj-num">04 ·· CONTROL/AI</div><div class="proj-title">Adaptive Vehicle Control — RL + MPC</div><div class="proj-hook">What if your car's controller got smarter the longer it drove?</div><div class="proj-what">Combined RL with MPC so the agent continuously tunes controller parameters against real-time vehicle dynamics. Classic MPC is great but rigid — this makes it adapt. Validated in MATLAB/Simulink across load and road variation.</div><div class="proj-win">Measurably more stable than fixed-gain MPC in dynamic conditions</div><div class="tag-row"><span class="tag">Reinforcement Learning</span><span class="tag">MPC</span><span class="tag">MATLAB</span><span class="tag">Simulink</span><span class="tag">Python</span><span class="tag">PID</span><span class="tag">Control Systems</span><span class="tag">Vehicle Dynamics</span><span class="tag">NumPy</span><span class="tag">Pandas</span></div></div>
+    </div>
+  </div>
+
+  <div id="tab-rob" class="tab-panel">
+    <div class="proj-grid">
+      <div class="proj-card"><div class="proj-num">05 ·· INDUSTRIAL</div><div class="proj-title">Automated Sorting Cell — PLC + Robot</div><div class="proj-hook">Replace slow, error-prone manual sorting with something that never misses.</div><div class="proj-what">Full manufacturing sorting cell where PLC sequencing coordinates conveyors, sensors, and a robotic arm to identify and route parts autonomously. The hard part: bulletproof error-handling in ladder logic for real-world edge cases.</div><div class="proj-win">Significant throughput and accuracy gains over manual operation</div><div class="tag-row"><span class="tag">Studio 5000</span><span class="tag">Allen-Bradley PLC</span><span class="tag">Ladder Logic</span><span class="tag">Robot Integration</span><span class="tag">HMI</span><span class="tag">EtherNet/IP</span><span class="tag">Conveyor Control</span><span class="tag">Sensors</span><span class="tag">FactoryTalk View</span></div></div>
+      <div class="proj-card"><div class="proj-num">06 ·· AUTONOMOUS</div><div class="proj-title">Parrot Mambo Drone — Advanced Control</div><div class="proj-hook">Pushing a toy drone way past what its firmware was designed for.</div><div class="proj-what">Replaced the stock control loop with custom algorithms and added computer vision for indoor positioning without GPS. Result: a drone capable of precise, repeatable autonomous manoeuvres the out-of-box firmware couldn't dream of.</div><div class="proj-win">Precision autonomous indoor flight without GPS</div><div class="tag-row"><span class="tag">MATLAB</span><span class="tag">Simulink</span><span class="tag">PID Control</span><span class="tag">Control Theory</span><span class="tag">Computer Vision</span><span class="tag">OpenCV</span><span class="tag">Python</span><span class="tag">State Estimation</span><span class="tag">Kalman Filter</span></div></div>
+      <div class="proj-card"><div class="proj-num">07 ·· VISION</div><div class="proj-title">Webcam-Guided Rover</div><div class="proj-hook">Navigation using only what the camera sees — no lidar, no GPS.</div><div class="proj-what">A rover that uses a live webcam feed as its only sensor for navigation and object interaction. The real challenge: making closed-loop visual servoing robust enough for real lighting conditions, not just a lab setting.</div><div class="proj-win">Effective visual servoing on low-cost commodity hardware</div><div class="tag-row"><span class="tag">OpenCV</span><span class="tag">Python</span><span class="tag">Visual Servoing</span><span class="tag">Raspberry Pi</span><span class="tag">Embedded C</span><span class="tag">Arduino</span><span class="tag">NumPy</span><span class="tag">Real-Time Control</span></div></div>
+    </div>
+  </div>
+
+  <div id="tab-hw" class="tab-panel">
+    <div class="proj-grid">
+      <div class="proj-card"><div class="proj-num">08 ·· DYNAMICS</div><div class="proj-title">Self-Balancing Motorcycle</div><div class="proj-hook">A two-wheeled vehicle that refuses to fall over — without training wheels.</div><div class="proj-what">Engineered a scaled self-balancing motorcycle from scratch — chassis, electronics, and a PID loop reading the IMU hundreds of times per second to correct lean angle in real time. Getting gain tuning right without simulation was the hard part.</div><div class="proj-win">Stable upright balance at rest and controlled forward motion</div><div class="tag-row"><span class="tag">PID Control</span><span class="tag">IMU</span><span class="tag">MPU-6050</span><span class="tag">Arduino</span><span class="tag">Embedded C</span><span class="tag">BLDC Motors</span><span class="tag">SolidWorks</span><span class="tag">Motor Drivers</span><span class="tag">Kalman Filter</span></div></div>
+      <div class="proj-card"><div class="proj-num">09 ·· MOTION</div><div class="proj-title">Vertical Drawing Robot</div><div class="proj-hook">A robot that climbs a wall and draws whatever you give it.</div><div class="proj-what">Cable-driven mechanism positioning a drawing tool across a large vertical surface. Give it an image; it converts to toolpath and executes with PID-controlled steppers. Interesting problems in cable tension and image-to-wall coordinate transforms.</div><div class="proj-win">Faithful large-format reproduction of complex artwork on vertical surfaces</div><div class="tag-row"><span class="tag">Arduino</span><span class="tag">Embedded C</span><span class="tag">PID Control</span><span class="tag">Stepper Motors</span><span class="tag">Path Planning</span><span class="tag">Python</span><span class="tag">G-code</span><span class="tag">SolidWorks</span><span class="tag">Cable-Driven Mechanism</span></div></div>
+      <div class="proj-card"><div class="proj-num">10 ·· SENSING</div><div class="proj-title">360° Ultrasonic Radar</div><div class="proj-hook">LiDAR-style spatial awareness for a few dollars.</div><div class="proj-what">Spun a single ultrasonic sensor 360° and turned the readings into a real-time radar-style map. Cheap, surprisingly effective — proof that you don't always need expensive sensors to get useful spatial data.</div><div class="proj-win">Real-time environmental mapping on a minimal hardware budget</div><div class="tag-row"><span class="tag">Arduino</span><span class="tag">Embedded C</span><span class="tag">HC-SR04 Ultrasonic</span><span class="tag">Servo Motor</span><span class="tag">Processing IDE</span><span class="tag">Python</span><span class="tag">Matplotlib</span><span class="tag">Radar Visualisation</span></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="hud-divider"><span>// RESEARCH.DAT</span></div>
+
+<section id="research">
+  <div class="sec-label">04 · research</div>
+  <h2 class="sec-heading">Unsolved problems. <em>Volunteer time. Real results.</em></h2>
+
+  <div class="res-card">
+    <div class="res-top"><span class="res-badge">Volunteer · Robotics &amp; Autonomous Systems Lab</span><span class="res-date">Sep 2024 – Mar 2025 · Dr. Xi Yu · ASU</span></div>
+    <div class="res-title">Teaching a swarm of blimps to hunt balloons — together</div>
+    <div class="res-adv">// Autonomous Multi-Agent Blimp Swarm for Coordinated Aerial Object Retrieval</div>
+    <div class="tri-col">
+      <div><h4>Why it's hard</h4><p>Getting one robot autonomous is hard. Getting multiple robots to coordinate toward a shared goal without centralised control is genuinely unsolved at scale. Blimps add another layer: slow, buoyant, hard to control precisely.</p></div>
+      <div><h4>My contribution</h4><p>Designed and built the blimp fleet hardware. Implemented SLAM-based navigation and OpenCV object detection per agent. Wrote the inter-agent communication protocol for state sharing and task division. Designed custom net mechanisms for balloon capture.</p></div>
+      <div><h4>What we achieved</h4><p>Agents that navigate independently, avoid each other, detect and track targets, communicate in real time, and coordinate to capture and guide balloons through a goal — in a live, dynamic environment. Decentralised swarm behaviour, practical not theoretical.</p></div>
+    </div>
+    <div class="tag-row"><span class="tag">Python</span><span class="tag">ROS</span><span class="tag">YOLOv8</span><span class="tag">OpenCV</span><span class="tag">SLAM</span><span class="tag">Raspberry Pi</span><span class="tag">Brushless Motors</span><span class="tag">ESCs</span><span class="tag">SolidWorks</span><span class="tag">Multi-Agent Coordination</span><span class="tag">NumPy</span><span class="tag">Swarm Algorithms</span></div>
+  </div>
+
+  <div class="res-card">
+    <div class="res-top"><span class="res-badge">Volunteer · Robotics &amp; Dynamical Systems Lab</span><span class="res-date">May – Jun 2024 · Dr. Sangram Redkar · ASU</span></div>
+    <div class="res-title">A live digital twin of a dual-arm robot — iterate virtually, break nothing physically</div>
+    <div class="res-adv">// Real-Time Digital Twin for Glove Compartment Automation</div>
+    <div class="tri-col">
+      <div><h4>Why it's hard</h4><p>Transparent parts break standard vision — cameras lose edge definition, depth sensors scatter. Running a dual-UR5 manipulation workflow to test every change is slow and risky. The goal was to fix both problems at once.</p></div>
+      <div><h4>My contribution</h4><p>Fused ZED 2i stereo cameras with Livox MID-70 LiDAR to make transparent tracking reliable. Built a live digital twin in ROS, Gazebo, MoveIt, NVIDIA Omniverse and Isaac Sim. Deployed on a Jetson Nano for low-latency onboard perception.</p></div>
+      <div><h4>What we achieved</h4><p>A simulation that lets you iterate workflows virtually before touching physical hardware. Transparent object tracking that actually works. A Jetson Nano perception layer that keeps up with real-time manipulation — bringing the system meaningfully closer to full autonomy.</p></div>
+    </div>
+    <div class="tag-row"><span class="tag">ROS</span><span class="tag">Gazebo</span><span class="tag">RViz</span><span class="tag">MoveIt</span><span class="tag">NVIDIA Isaac Sim</span><span class="tag">NVIDIA Omniverse</span><span class="tag">ZED 2i Stereo Camera</span><span class="tag">Livox MID-70 LiDAR</span><span class="tag">UR5</span><span class="tag">NVIDIA Jetson Nano</span><span class="tag">Python</span><span class="tag">Sensor Fusion</span><span class="tag">Digital Twin</span><span class="tag">OpenCV</span></div>
+  </div>
+</section>
+
+<div class="hud-divider"><span>// EXPERIENCE.LOG</span></div>
+
+<section id="experience">
+  <div class="sec-label">05 · experience</div>
+  <h2 class="sec-heading">Where I've worked and <em>what I actually did.</em></h2>
+
+  <!-- Blue Ridge Automation -->
+  <div class="exp-card">
+    <div class="exp-top"><span class="exp-badge">Current · Automation Engineer</span><span class="exp-date">Mar 2025 – Present · Pendleton, IN (Hybrid/Tempe, AZ)</span></div>
+    <div class="exp-title">Automation Engineer — Blue Ridge Automation Inc</div>
+    <div class="exp-org">// Systems integration & industrial automation · Custom control systems, MES, HMI/SCADA, Industry 4.0</div>
+    <div class="tri-col">
+      <div><h4>The role</h4><p>Delivering end-to-end automation solutions for manufacturing clients — from architecture through field commissioning. Accountable for the full engineering lifecycle: FDS authoring, PLC logic, SCADA, I/O checkout, and startup validation. Currently across five live projects totalling ~$820K.</p></div>
+      <div><h4>What I'm building</h4><p>ISA-88 batch control systems in Studio 5000 — modular phases, equipment modules, and control modules coordinating valves, pumps, VFDs, load cells, and flowmeters. Phase-based sequencing for dosing, mixing, tempering, CIP, and packaging transfers. Reusable equipment modules with shared valve ownership across units. HMI/SCADA in Ignition, FactoryTalk, and AVEVA for real-time monitoring and operator control. Virtual commissioning environments before touching physical hardware.</p></div>
+      <div><h4>What makes it interesting</h4><p>Converting time-based sequences into demand-driven, amount-based logic using weight, level, and availability conditions with multi-unit synchronisation — so the system responds to what's actually happening in the process, not just a timer. Integrating Yokogawa instrumentation and Husky Intravis vision systems. Interpreting electrical schematics and troubleshooting in compliance with NEC, UL, NFPA, and OSHA on the floor.</p></div>
+    </div>
+    <div class="tag-row"><span class="tag">Studio 5000 Logix Designer</span><span class="tag">Allen-Bradley PLC</span><span class="tag">ISA-88 Batch Control</span><span class="tag">Ignition SCADA</span><span class="tag">FactoryTalk View</span><span class="tag">AVEVA/Wonderware</span><span class="tag">VFDs</span><span class="tag">PID Control</span><span class="tag">HMI Development</span><span class="tag">EtherNet/IP</span><span class="tag">Modbus</span><span class="tag">Load Cells</span><span class="tag">Flowmeters</span><span class="tag">Yokogawa Instrumentation</span><span class="tag">Husky Intravis Vision</span><span class="tag">Virtual Commissioning</span><span class="tag">FDS Authoring</span></div>
+  </div>
+
+  <!-- Trinity Frozen Foods -->
+  <div class="exp-card">
+    <div class="exp-top"><span class="exp-badge">Industrial Engineer</span><span class="exp-date">Jul – Aug 2024 · Pembroke, NC</span></div>
+    <div class="exp-title">Industrial Engineer — Trinity Frozen Foods</div>
+    <div class="exp-org">// Gluten-free frozen food processing · High-speed production automation</div>
+    <div class="tri-col">
+      <div><h4>The problem</h4><p>A high-speed food processing line where manual defect detection wasn't keeping up — missed defects, inconsistent quality, and equipment downtime eating into profitability. The ask: automate the hard parts and keep the line running.</p></div>
+      <div><h4>What I built</h4><p>A robotic defect detection and removal system from scratch: Cognex vision for detection, FANUC delta robot for removal, Allen-Bradley PLC for coordination, PID control for motion accuracy, and VFD-driven conveyor speed optimisation. Programmed FANUC M-410iB/700 for high-speed palletising. Applied DMAIC and 5 Whys to uncover the root causes of recurring equipment failures and built preventive and predictive maintenance schedules around the findings.</p></div>
+      <div><h4>What came out</h4><p>98% defect detection accuracy. 99% robotic success rate on removal. Downtime cut by 16%, saving $96,000 annually. A production line that runs more reliably than before — with documentation and trained maintenance staff to keep it that way.</p></div>
+    </div>
+    <div class="tag-row"><span class="tag">Cognex Vision System</span><span class="tag">FANUC Delta Robot</span><span class="tag">FANUC M-410iB/700</span><span class="tag">Allen-Bradley PLC</span><span class="tag">PID Control</span><span class="tag">VFD</span><span class="tag">HMI</span><span class="tag">OEE</span><span class="tag">DMAIC</span><span class="tag">5 Whys</span><span class="tag">Predictive Maintenance</span><span class="tag">RoboGuide</span><span class="tag">Conveyor Tracking</span><span class="tag">Multimeter / Oscilloscope</span></div>
+  </div>
+
+  <!-- ASU Research Assistant -->
+  <div class="exp-card">
+    <div class="exp-top"><span class="exp-badge">Research Assistant · Funded</span><span class="exp-date">Jan – May 2024 · Mesa, AZ</span></div>
+    <div class="exp-title">Research Assistant — Dynamic Systems &amp; Control Lab</div>
+    <div class="exp-org">// Arizona State University · Dr. Yan Chen, Assistant Professor</div>
+    <div class="tri-col">
+      <div><h4>Selected for</h4><p>ASU's Master's Opportunity for Research in Engineering — competitive funding for high-impact graduate research. Took full ownership of the engineering stack for a novel autonomous agricultural vehicle platform.</p></div>
+      <div><h4>What I did</h4><p>Designed the full vehicle control architecture for a Jeep Grand Cherokee. Wired CAN bus communication across dSPACE, New Eagle drive-by-wire, and Swift GNSS. Built ROS + MATLAB/Simulink middleware, programmed PID controllers for throttle/braking/steering, built a live HMI with camera feeds, and fabricated all hardware mounts in SolidWorks.</p></div>
+      <div><h4>Recognition</h4><p>Top 5 of 140 research projects university-wide. Nominated for Best Research Award. Presented at the Fulton Forge Student Research Expo — where graduate research meets industry and academic leaders.</p></div>
+    </div>
+    <div class="tag-row"><span class="tag">ROS</span><span class="tag">MATLAB</span><span class="tag">Simulink</span><span class="tag">CAN Bus</span><span class="tag">dSPACE MicroAutoBox II</span><span class="tag">New Eagle Drive-by-Wire</span><span class="tag">Swift Navigation GNSS</span><span class="tag">5G Teleoperation</span><span class="tag">PID Control</span><span class="tag">SolidWorks</span><span class="tag">HMI</span><span class="tag">Live Camera Feeds</span><span class="tag">EtherNet/IP</span></div>
+  </div>
+
+  <!-- ASU GSA -->
+  <div class="exp-card">
+    <div class="exp-top"><span class="exp-badge">Graduate Lab Assistant</span><span class="exp-date">Aug – Dec 2023 · Tempe, AZ</span></div>
+    <div class="exp-title">Graduate Services Assistant — Robotics &amp; Mechatronics Labs</div>
+    <div class="exp-org">// Arizona State University · Dr. Sangram Redkar · Dr. Thomas Sugar · Prof. Jerry Gintz</div>
+    <div class="tri-col">
+      <div><h4>The role</h4><p>Teaching 115+ students across Robotics Systems and Mechatronic Systems — not lectures, but hands-on lab work on real industrial platforms covering Python, ROS, RoboDK, and Polyscope. The goal was to send students into industry actually knowing how to use the tools.</p></div>
+      <div><h4>What I built &amp; taught</h4><p>Python-based autonomous tic-tac-toe controller for myCobot 280 that became a flagship lab demo. COBOT programming for UR3e and UR5 in palletising and assembly. Full kinematics, dynamics, and YOLOv5 detection curriculum. Managed the robotics lab and supported curriculum development.</p></div>
+      <div><h4>The Open House</h4><p>Organised the Manufacturing Automation Technology Open House — 15 robotic arms, 200+ students and faculty, CNC machines, welding robots, five robot types, and a robotic dog. One of those events where people walk in having no idea what automation looks like and leave genuinely excited about it.</p></div>
+    </div>
+    <div class="tag-row"><span class="tag">myCobot 280</span><span class="tag">UR3e</span><span class="tag">UR5/CB-3</span><span class="tag">Python</span><span class="tag">ROS</span><span class="tag">RoboDK</span><span class="tag">Polyscope</span><span class="tag">YOLOv5</span><span class="tag">OpenCV</span><span class="tag">Robot Kinematics</span><span class="tag">Forward &amp; Inverse Kinematics</span><span class="tag">MATLAB</span><span class="tag">GitHub</span></div>
+  </div>
+
+  <!-- Xdroid -->
+  <div class="exp-card">
+    <div class="exp-top"><span class="exp-badge">Product Engineer</span><span class="exp-date">Jan 2019 – Jul 2022 · Bengaluru, India</span></div>
+    <div class="exp-title">Product Engineer — Xdroid Prototyping Technologies LLP</div>
+    <div class="exp-org">// Advanced 3D printing, rapid prototyping &amp; manufacturing solutions · India's industrial machinery sector</div>
+    <div class="tri-col">
+      <div><h4>The scope</h4><p>Three and a half years building custom machines from the ground up — FDM, SLA, and SLS 3D printers for manufacturing clients, educational institutions, medical applications, and government projects. Also worked directly with ISRO's Human Space Flight Centre and the UAE Ministry.</p></div>
+      <div><h4>What I engineered</h4><p>Mid-sized FDM printer for manufacturing clients integrating a Siemens S7-1200 PLC and Mitsubishi GOT2000 HMI. Dual-nozzle printers for education. A printer that makes edible chocolate. Custom prosthetics for knee replacement surgery. A Concept SpeedGate for the UAE Ministry. A real-time thermal and humidity control system for ISRO's Human Space Flight Centre.</p></div>
+      <div><h4>Why it matters</h4><p>This wasn't printing plastic parts. Every project was a new machine — new mechanics, new electronics, new control logic, new application domain. It built a deep instinct for how electromechanical systems fail, what tolerances actually matter, and how to design for the real world rather than the spec sheet.</p></div>
+    </div>
+    <div class="tag-row"><span class="tag">FDM / SLA / SLS 3D Printing</span><span class="tag">Siemens S7-1200 PLC</span><span class="tag">Mitsubishi GOT2000 HMI</span><span class="tag">SolidWorks</span><span class="tag">AutoCAD</span><span class="tag">Embedded Control</span><span class="tag">Thermal Control Systems</span><span class="tag">Firmware Development</span><span class="tag">Medical Device Design</span><span class="tag">G-code</span><span class="tag">Rapid Prototyping</span></div>
+  </div>
+
+  <!-- Flux Auto -->
+  <div class="exp-card">
+    <div class="exp-top"><span class="exp-badge">Mechanical Engineer</span><span class="exp-date">Jan – Dec 2018 · Bengaluru, India</span></div>
+    <div class="exp-title">Mechanical Engineer — Flux Auto</div>
+    <div class="exp-org">// Autonomous driving solutions for commercial heavy vehicles · India</div>
+    <div class="tri-col">
+      <div><h4>The mission</h4><p>Flux Auto was retrofitting commercial trucks for autonomous operation in chaotic Indian traffic — one of the hardest autonomous driving environments on the planet. My job: design everything physical that makes the autonomy stack actually work on the vehicle.</p></div>
+      <div><h4>What I designed</h4><p>Retrofit solutions in SolidWorks for throttle, brakes, steering, and transmission control systems. Sensor housings for cameras, LiDAR, and radar — optimised for integration and vibration resilience. BLDC motor-based automatic actuation systems that cut response time by 98%. Waterproof casings to IP67 standards. Led FEA, CFD, and fatigue analyses with a 90% simulation success rate.</p></div>
+      <div><h4>Results</h4><p>Autonomous vehicle hardware that held up in real-world conditions. 95% design compliance in simulations. Cost-saving analyses that reduced procurement costs. Deep exposure to the gap between what simulation predicts and what a truck on a chaotic road actually demands — a perspective that informs everything I design today.</p></div>
+    </div>
+    <div class="tag-row"><span class="tag">SolidWorks</span><span class="tag">CATIA</span><span class="tag">FEA</span><span class="tag">CFD</span><span class="tag">Fatigue Analysis</span><span class="tag">ANSYS</span><span class="tag">BLDC Motor Actuation</span><span class="tag">LiDAR / Radar / Camera Housings</span><span class="tag">IP67 Waterproofing</span><span class="tag">Autonomous Vehicles</span><span class="tag">Sensor Integration</span><span class="tag">GPS / Telematics</span><span class="tag">GD&amp;T</span></div>
+  </div>
+
+  <!-- Ramkrishy -->
+  <div class="exp-card">
+    <div class="exp-top"><span class="exp-badge">Mechanical Site Engineer</span><span class="exp-date">Jan 2017 – Jan 2018 · Bengaluru, India</span></div>
+    <div class="exp-title">Mechanical Site Engineer — Ramkrishy Infrastructure Pvt. Ltd</div>
+    <div class="exp-org">// Civil &amp; infrastructure projects · 25MLD Sewage Treatment Plant, Borehalli Village</div>
+    <div class="tri-col">
+      <div><h4>The project</h4><p>A 25 million litre per day sewage treatment plant — large-scale infrastructure where mechanical systems have to work reliably, all day, every day. First professional role out of university; learned fast what it means to take ownership of systems that affect real communities.</p></div>
+      <div><h4>What I did</h4><p>Used 2D and 3D CAD/CAM to design plant layouts optimising functionality and space. Supported design and layout of piping systems for wastewater treatment. Assisted in damage assessments and design modifications to fix malfunctions. Coordinated mechanical system designs across planning meetings, resolving conflicts and aligning delivery schedules.</p></div>
+      <div><h4>What I took from it</h4><p>A grounding in large-scale mechanical systems, construction-site realities, and the discipline of documentation. The kind of experience that makes every subsequent role feel more tractable — because you've seen what happens when engineering decisions play out at scale in the physical world.</p></div>
+    </div>
+    <div class="tag-row"><span class="tag">AutoCAD</span><span class="tag">CAD/CAM</span><span class="tag">SolidWorks</span><span class="tag">Piping System Design</span><span class="tag">Water / Wastewater Treatment</span><span class="tag">Mechanical Systems</span><span class="tag">Site Engineering</span><span class="tag">Blueprint Interpretation</span><span class="tag">Equipment Procurement</span></div>
+  </div>
+
+</section>
+
+<div class="hud-divider"><span>// SKILLS.MANIFEST</span></div>
+
+<section id="skills">
+  <div class="sec-label">06 · skills</div>
+
+  <!-- Row 1: 3 cols -->
+  <div class="skills-hud" style="margin-bottom:1px">
+    <div class="skill-group">
+      <h3>Automation &amp; Control Systems</h3>
+      <ul class="skill-list">
+        <li><span class="s-dot"></span>Ignition SCADA (Perspective, Vision, Historian)</li>
+        <li><span class="s-dot"></span>FactoryTalk View Studio</li>
+        <li><span class="s-dot"></span>AVEVA / Wonderware</li>
+        <li><span class="s-dot"></span>Studio 5000 Logix Designer</li>
+        <li><span class="s-dot"></span>HMI/SCADA development</li>
+        <li><span class="s-dot"></span>VFDs, PID control</li>
+        <li><span class="s-dot"></span>EtherNet/IP, Modbus, Profibus</li>
+      </ul>
+    </div>
+    <div class="skill-group">
+      <h3>Robotics &amp; Programming</h3>
+      <ul class="skill-list">
+        <li><span class="s-dot"></span>ROS / ROS2</li>
+        <li><span class="s-dot"></span>Python, C++, C, Embedded C</li>
+        <li><span class="s-dot"></span>MATLAB &amp; Simulink</li>
+        <li><span class="s-dot"></span>Docker &amp; Linux</li>
+        <li><span class="s-dot"></span>Robot kinematics &amp; motion control</li>
+        <li><span class="s-dot"></span>Swarm &amp; multi-agent systems</li>
+        <li><span class="s-dot"></span>Drive-by-wire &amp; CAN bus</li>
+      </ul>
+    </div>
+    <div class="skill-group">
+      <h3>Engineering Design &amp; Simulation</h3>
+      <ul class="skill-list">
+        <li><span class="s-dot"></span>SolidWorks, CATIA, Creo</li>
+        <li><span class="s-dot"></span>AutoCAD, Autodesk Fusion 360</li>
+        <li><span class="s-dot"></span>ANSYS — CFD &amp; FEA analysis</li>
+        <li><span class="s-dot"></span>GD&amp;T</li>
+        <li><span class="s-dot"></span>Blender3D</li>
+        <li><span class="s-dot"></span>Gazebo, NVIDIA Isaac Sim</li>
+        <li><span class="s-dot"></span>NVIDIA Omniverse, RoboGuide</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Row 2: 3 cols -->
+  <div class="skills-hud" style="margin-bottom:1px;border-top:none">
+    <div class="skill-group">
+      <h3>Embedded &amp; Hardware</h3>
+      <ul class="skill-list">
+        <li><span class="s-dot"></span>Arduino, Raspberry Pi, BeagleBone</li>
+        <li><span class="s-dot"></span>ARM Cortex-A platforms</li>
+        <li><span class="s-dot"></span>CAN communication</li>
+        <li><span class="s-dot"></span>Automation Studio</li>
+        <li><span class="s-dot"></span>Unreal Engine (simulation &amp; viz)</li>
+        <li><span class="s-dot"></span>NVIDIA Jetson Nano</li>
+        <li><span class="s-dot"></span>dSPACE MicroAutoBox II</li>
+      </ul>
+    </div>
+    <div class="skill-group">
+      <h3>Production &amp; Reliability</h3>
+      <ul class="skill-list">
+        <li><span class="s-dot"></span>Overall Equipment Effectiveness (OEE)</li>
+        <li><span class="s-dot"></span>Root cause analysis (5 Whys, DMAIC)</li>
+        <li><span class="s-dot"></span>Preventive &amp; predictive maintenance</li>
+        <li><span class="s-dot"></span>Process troubleshooting</li>
+        <li><span class="s-dot"></span>Continuous improvement</li>
+        <li><span class="s-dot"></span>Siemens TIA Portal</li>
+        <li><span class="s-dot"></span>SQL Bridge / data historian</li>
+      </ul>
+    </div>
+    <div class="skill-group">
+      <h3>AI, Vision &amp; Data</h3>
+      <ul class="skill-list">
+        <li><span class="s-dot"></span>OpenCV, TensorFlow, PyTorch</li>
+        <li><span class="s-dot"></span>Scikit-learn, NumPy, Pandas</li>
+        <li><span class="s-dot"></span>Matplotlib</li>
+        <li><span class="s-dot"></span>TinyML &amp; embedded inference</li>
+        <li><span class="s-dot"></span>SLAM &amp; sensor fusion</li>
+        <li><span class="s-dot"></span>YOLO-based object detection</li>
+        <li><span class="s-dot"></span>Digital twins &amp; simulation</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- AI learning strip -->
+  <div class="skill-ai" style="margin-top:1px">
+    <h3>Currently deepening <span>— AI, deep learning &amp; agentic systems</span></h3>
+    <div class="pill-row">
+      <span class="pill">Deep Learning</span><span class="pill">Neural Networks</span><span class="pill">NLP</span><span class="pill">Agentic AI</span><span class="pill">LLMs</span><span class="pill">Generative AI</span><span class="pill">AI for Robotics</span><span class="pill">Reinforcement Learning</span><span class="pill">MPC</span>
+    </div>
+  </div>
+</section>
+
+<div class="hud-divider"><span>// CERTIFICATIONS</span></div>
+
+<section id="certifications">
+  <div class="sec-label">07 · certifications</div>
+  <a href="https://drive.google.com/drive/folders/1zNA9xqEkkPQtnHgJj0JFb2nU_Poo_yHV" target="_blank" class="cert-link">
+    <div class="cert-icon">📁</div>
+    <div><div class="cert-label">Google Drive</div><div class="cert-title">Training, Licenses &amp; Certification Collection</div><div class="cert-sub">Full collection — click to open</div></div>
+    <div class="cert-arrow">↗</div>
+  </a>
+</section>
+
+<div class="hud-divider"><span>// CONTACT.INIT</span></div>
+
+<section id="contact">
+  <div class="sec-label">08 · contact</div>
+  <p class="contact-intro">I'm <strong>open to senior engineering roles, research collaborations, and hard problems</strong> at the intersection of robotics, automation, and AI. Always up for a conversation — whether it's about a role, a project, an idea, or just connecting with people doing interesting work. If you're building something that matters, let's talk.</p>
+  <div class="contact-grid">
+    <a href="mailto:rohit120192menon@gmail.com" class="c-item"><div class="c-icon">✉</div><div class="c-text"><div class="c-label">Email</div><div class="c-val">rohit120192menon@gmail.com</div></div></a>
+    <a href="tel:+14808764550" class="c-item"><div class="c-icon">☎</div><div class="c-text"><div class="c-label">Mobile</div><div class="c-val">+1 (480) 876-4550</div></div></a>
+    <a href="https://www.linkedin.com/in/rohit-menon44ba49198/" target="_blank" class="c-item"><div class="c-icon" style="font-weight:700;font-size:11px">in</div><div class="c-text"><div class="c-label">LinkedIn</div><div class="c-val">rohit-menon44ba49198</div></div></a>
+    <a href="https://github.com/RohitMenon120192" target="_blank" class="c-item"><div class="c-icon" style="font-size:11px;font-weight:700">gh</div><div class="c-text"><div class="c-label">GitHub</div><div class="c-val">RohitMenon120192</div></div></a>
+    <a href="https://www.youtube.com/@rohitmenon1292" target="_blank" class="c-item"><div class="c-icon">▶</div><div class="c-text"><div class="c-label">YouTube</div><div class="c-val">@rohitmenon1292</div></div></a>
+    <div class="c-item" style="cursor:default"><div class="c-icon">📍</div><div class="c-text"><div class="c-label">Location</div><div class="c-val">Tempe, AZ 85282</div></div></div>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-sig">Rohit Menon · Patent No. 201741000649A · RM_SYS v2.6 · © 2026</span>
+  <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">sys.uptime: ∞</span>
+</footer>
+
+<script>
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, orbs, particles, dotGrid;
+
+const COLORS = [
+  [0,220,190],[120,80,255],[245,180,0],[0,160,255],[200,80,180]
+];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  init();
+}
+
+function init() {
+  orbs = Array.from({length:7}, (_,i) => ({
+    x: W*(0.1+Math.random()*0.8), y: H*(0.05+Math.random()*0.9),
+    r: Math.min(W,H)*(0.18+Math.random()*0.22),
+    vx:(Math.random()-0.5)*0.12, vy:(Math.random()-0.5)*0.08,
+    color:COLORS[i%COLORS.length], phase:Math.random()*Math.PI*2,
+    speed:0.0003+Math.random()*0.0004
+  }));
+
+  dotGrid=[];
+  const rows=28,cols=48;
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++)
+    dotGrid.push({x:(c/(cols-1))*W,y:(r/(rows-1))*H,base:0.5+Math.random()*0.5,phase:Math.random()*Math.PI*2});
+
+  particles = Array.from({length:55},()=>spawnParticle());
+}
+
+function spawnParticle(){
+  const edge=Math.floor(Math.random()*4);
+  let x,y;
+  if(edge===0){x=Math.random()*W;y=-10;}
+  else if(edge===1){x=W+10;y=Math.random()*H;}
+  else if(edge===2){x=Math.random()*W;y=H+10;}
+  else{x=-10;y=Math.random()*H;}
+  const c=COLORS[Math.floor(Math.random()*COLORS.length)];
+  return{x,y,vx:(Math.random()-0.5)*0.5,vy:(Math.random()-0.5)*0.5,
+    r:0.8+Math.random()*1.4,a:0.3+Math.random()*0.5,color:c,life:1.0,
+    decay:0.0008+Math.random()*0.001,trail:[],trailMax:18+Math.floor(Math.random()*20)};
+}
+
+function drawBackground(){
+  const bg=ctx.createRadialGradient(W*0.45,H*0.30,0,W*0.5,H*0.5,Math.max(W,H)*0.85);
+  bg.addColorStop(0,'rgba(8,10,28,1)');bg.addColorStop(0.45,'rgba(5,5,16,1)');bg.addColorStop(1,'rgba(2,2,8,1)');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+}
+
+function drawOrbs(time){
+  ctx.save();ctx.globalCompositeOperation='screen';
+  orbs.forEach(o=>{
+    o.x+=o.vx;o.y+=o.vy;
+    if(o.x<-o.r*0.5)o.vx=Math.abs(o.vx);if(o.x>W+o.r*0.5)o.vx=-Math.abs(o.vx);
+    if(o.y<-o.r*0.5)o.vy=Math.abs(o.vy);if(o.y>H+o.r*0.5)o.vy=-Math.abs(o.vy);
+    const breathe=0.88+0.12*Math.sin(time*o.speed*1000+o.phase);
+    const rad=o.r*breathe;
+    const c=o.color;
+    const g1=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,rad);
+    g1.addColorStop(0,`rgba(${c},0.10)`);g1.addColorStop(0.35,`rgba(${c},0.055)`);
+    g1.addColorStop(0.7,`rgba(${c},0.018)`);g1.addColorStop(1,`rgba(${c},0)`);
+    ctx.fillStyle=g1;ctx.beginPath();ctx.arc(o.x,o.y,rad,0,Math.PI*2);ctx.fill();
+    const g2=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,rad*0.28);
+    g2.addColorStop(0,`rgba(${c},0.22)`);g2.addColorStop(0.6,`rgba(${c},0.08)`);g2.addColorStop(1,`rgba(${c},0)`);
+    ctx.fillStyle=g2;ctx.beginPath();ctx.arc(o.x,o.y,rad*0.28,0,Math.PI*2);ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawDots(time){
+  ctx.save();
+  dotGrid.forEach(d=>{
+    let influence=0,cr=0,cg=0,cb=0;
+    orbs.forEach(o=>{
+      const dx=d.x-o.x,dy=d.y-o.y;
+      const pull=Math.max(0,1-Math.sqrt(dx*dx+dy*dy)/(o.r*1.1));
+      if(pull>influence){influence=pull;cr=o.color[0];cg=o.color[1];cb=o.color[2];}
+    });
+    const wave=0.5+0.5*Math.sin(time*0.0006+d.phase);
+    const a=(0.04+influence*0.18+wave*0.02)*d.base;
+    const r=0.7+influence*1.6;
+    if(a<0.01)return;
+    ctx.fillStyle=influence>0.05?`rgba(${cr},${cg},${cb},${a})`:`rgba(140,150,200,${a*0.5})`;
+    ctx.beginPath();ctx.arc(d.x,d.y,r,0,Math.PI*2);ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawParticles(){
+  ctx.save();ctx.globalCompositeOperation='screen';
+  particles.forEach((p,idx)=>{
+    let fx=0,fy=0;
+    orbs.forEach(o=>{
+      const dx=o.x-p.x,dy=o.y-p.y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<o.r*1.5&&dist>1){
+        const s=(1-dist/(o.r*1.5))*0.0015;
+        fx+=-dy/dist*s;fy+=dx/dist*s;
+      }
+    });
+    p.vx+=fx;p.vy+=fy;p.vx*=0.995;p.vy*=0.995;
+    p.x+=p.vx;p.y+=p.vy;p.life-=p.decay;
+    p.trail.push({x:p.x,y:p.y,a:p.life*p.a});
+    if(p.trail.length>p.trailMax)p.trail.shift();
+    if(p.life<=0||p.x<-50||p.x>W+50||p.y<-50||p.y>H+50){particles[idx]=spawnParticle();return;}
+    if(p.trail.length>1){
+      for(let i=1;i<p.trail.length;i++){
+        const frac=i/p.trail.length,ta=p.trail[i].a*frac*0.6;
+        if(ta<0.005)continue;
+        ctx.beginPath();ctx.moveTo(p.trail[i-1].x,p.trail[i-1].y);ctx.lineTo(p.trail[i].x,p.trail[i].y);
+        ctx.strokeStyle=`rgba(${p.color},${ta})`;ctx.lineWidth=p.r*frac;ctx.lineCap='round';ctx.stroke();
+      }
+    }
+    const tg=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*2.5);
+    tg.addColorStop(0,`rgba(${p.color},${p.life*p.a*0.9})`);tg.addColorStop(1,`rgba(${p.color},0)`);
+    ctx.fillStyle=tg;ctx.beginPath();ctx.arc(p.x,p.y,p.r*2.5,0,Math.PI*2);ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawGeometry(time){
+  ctx.save();ctx.globalAlpha=0.06;
+  const cx=W*0.5,cy=H*0.42,R=Math.min(W,H)*0.38,rot=time*0.00006,sides=6;
+  ctx.strokeStyle='rgba(0,220,190,1)';ctx.lineWidth=0.5;ctx.beginPath();
+  for(let i=0;i<=sides;i++){const a=(i/sides)*Math.PI*2+rot;ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));}
+  ctx.stroke();
+  const R2=R*0.6;ctx.strokeStyle='rgba(120,80,255,1)';ctx.beginPath();
+  for(let i=0;i<=sides;i++){const a=(i/sides)*Math.PI*2-rot*1.3;ctx.lineTo(cx+R2*Math.cos(a),cy+R2*Math.sin(a));}
+  ctx.stroke();
+  ctx.strokeStyle='rgba(245,180,0,1)';ctx.lineWidth=0.4;
+  for(let i=0;i<sides;i++){
+    const a1=(i/sides)*Math.PI*2+rot,a2=(i/sides)*Math.PI*2-rot*1.3;
+    ctx.beginPath();ctx.moveTo(cx+R*Math.cos(a1),cy+R*Math.sin(a1));ctx.lineTo(cx+R2*Math.cos(a2),cy+R2*Math.sin(a2));ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawVignette(){
+  const v=ctx.createRadialGradient(W*0.5,H*0.42,H*0.15,W*0.5,H*0.5,Math.max(W,H)*0.72);
+  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(0.55,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(2,2,10,0.78)');
+  ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+  const tf=ctx.createLinearGradient(0,0,0,H*0.12);
+  tf.addColorStop(0,'rgba(2,2,10,0.6)');tf.addColorStop(1,'rgba(2,2,10,0)');
+  ctx.fillStyle=tf;ctx.fillRect(0,0,W,H*0.12);
+}
+
+function draw(time){
+  drawBackground();drawOrbs(time);drawDots(time);
+  drawParticles();drawGeometry(time);drawVignette();
+  requestAnimationFrame(draw);
+}
+
+resize();requestAnimationFrame(draw);
+window.addEventListener('resize',resize);
+
+function showTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
